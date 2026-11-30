@@ -15,16 +15,6 @@ Install the HTTP Mock Lib unlocked package with `btcdev` namespace to your Sales
 
 [Install on Production](https://login.salesforce.com/packaging/installPackage.apexp?p0=04tP6000002EJBJIA4)
 
-<!-- ## Install via Unmanaged Package
-
-Install the HTTP Mock Lib unmanaged package without namespace to your Salesforce environment:
-
-`/packaging/installPackage.apexp?p0=04tP6000000XXXXXXT`
-
-[Install on Sandbox](https://test.salesforce.com/packaging/installPackage.apexp?p0=04tP6000000XXXXXXT)
-
-[Install on Production](https://login.salesforce.com/packaging/installPackage.apexp?p0=04tP6000000XXXXXXT) -->
-
 ## Deploy via Button
 
 Click the button below to deploy HTTP Mock Lib to your environment.
