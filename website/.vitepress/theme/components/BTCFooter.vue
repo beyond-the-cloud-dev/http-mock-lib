@@ -629,6 +629,12 @@ html:not(.dark) .btc-footer .btc-footer__logo--dark {
 html:not(.dark) .btc-footer .btc-footer__logo--light {
   display: block;
 }
+/* The "On this page" outline and its fade (z-index 10) are position: fixed,
+   keep them under the footer */
+.btc-footer {
+  position: relative;
+  z-index: 11;
+}
 /* Docs pages: keep the footer clear of the fixed VitePress sidebar */
 @media (min-width: 960px) {
   .VPContent.has-sidebar ~ .btc-footer {
