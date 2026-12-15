@@ -1,5 +1,6 @@
 import { h } from "vue";
 import DefaultTheme from "vitepress/theme";
+import AiSkillExample from "./components/AiSkillExample.vue";
 import BTCFooter from "./components/BTCFooter.vue";
 import VersionBanner from "./components/VersionBanner.vue";
 import VersionSwitcher from "./components/VersionSwitcher.vue";
@@ -11,6 +12,7 @@ export default {
   Layout() {
     return h(DefaultTheme.Layout, null, {
       "layout-top": () => h(VersionBanner),
+      "home-features-before": () => h(AiSkillExample),
       "layout-bottom": () => h(BTCFooter, { context: "http-mock" }),
     });
   },
