@@ -115,6 +115,16 @@ public interface HttpMockLib {
 }
 ```
 
+## AI Skills
+
+Skills that teach AI coding agents (Claude Code, Cursor, Codex, GitHub Copilot) how to mock callouts and check what your code sent:
+
+```bash
+npx skills add beyond-the-cloud-dev/http-mock-lib
+```
+
+The files are in [`skills`](./skills). Read more in the [documentation](https://httpmock.beyondthecloud.dev/ai-skills).
+
 ## Documentation
 
 Visit the [documentation](https://httpmock.beyondthecloud.dev/) to view the full documentation.
