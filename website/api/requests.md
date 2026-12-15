@@ -12,6 +12,23 @@ Assert.areEqual(1, HttpMock.requestsTo('/api/users').get(), 'One GET request sho
 Assert.areEqual(2, HttpMock.requestsTo('/api/users').post(), 'Two POST requests should be made');
 ```
 
+## Exact Endpoint
+
+`requestsTo()` looks for the **exact** endpoint your code passed to `setEndpoint()`, with the `callout:` prefix and the query string. This is different from `when[Method]On()`, which matches any endpoint that [contains the mocked path](./http-methods#endpoint-matching).
+
+```apex
+// The code under test calls:
+request.setEndpoint('callout:Example_API/api/users?active=true');
+
+// In the test:
+new HttpMock().whenGetOn('/api/users').mock(); // matches
+
+HttpMock.requestsTo('callout:Example_API/api/users?active=true').get(); // 1
+HttpMock.requestsTo('/api/users').get();                                // 0
+```
+
+The examples on this page assume that the code calls `/api/users` and `/api/contacts` directly. Keep the endpoint in a constant of your class, so the code and the test use the same value.
+
 ## The Last Request
 
 The common case: one callout, and you want to know what went out.
