@@ -1,5 +1,7 @@
 ---
 description: Free skills that teach AI coding agents how to mock callouts and check what your code sent with HTTP Mock Lib.
+aside: false
+pageClass: ai-skills-page
 ---
 
 # AI Skills
@@ -8,11 +10,15 @@ Skills are short guides for AI coding agents, such as Claude Code, Cursor, Codex
 
 They are free and open source (MIT), like the library.
 
-| Skill | What it helps with |
-| --- | --- |
-| `http-mock-lib-testing` | Mocking responses, errors and retries, and checking requests |
+| Skill | What it helps with | Source |
+| --- | --- | --- |
+| `http-mock-lib-testing` | Mocking responses, errors and retries, and checking requests | [GitHub](https://github.com/beyond-the-cloud-dev/http-mock-lib/tree/main/skills/http-mock-lib-testing) |
 
-[See the files on GitHub](https://github.com/beyond-the-cloud-dev/http-mock-lib/tree/main/skills)
+<llm-exclude>
+
+<AiSkillExample />
+
+</llm-exclude>
 
 ## Install
 
