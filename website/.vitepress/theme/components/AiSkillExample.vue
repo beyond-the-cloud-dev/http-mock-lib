@@ -1,7 +1,6 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useData } from 'vitepress';
-import { VPLink } from 'vitepress/theme';
 import { data } from '../ai-skill-example.data.mjs';
 
 const { page } = useData();
@@ -11,12 +10,7 @@ const isArchived = computed(() =>
 );
 
 const active = ref(0);
-const copied = ref(false);
 const example = computed(() => data.examples[active.value]);
-const command = computed(
-  () => `npx skills add beyond-the-cloud-dev/${example.value.repo}`
-);
-let copyTimer;
 
 // The server renders the finished run, so the code is there without JavaScript
 const step = ref('done');
@@ -103,6 +97,8 @@ function stopWatching() {
 }
 
 onMounted(() => {
+  document.addEventListener('click', trackInstall);
+
   isCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (isCalm) return;
 
@@ -114,7 +110,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   stopWatching();
   clear();
-  clearTimeout(copyTimer);
+  document.removeEventListener('click', trackInstall);
 });
 
 function playOrSkip() {
@@ -128,23 +124,19 @@ async function show(index) {
   clear();
   if (!isCalm) empty();
   active.value = index;
-  copied.value = false;
   await nextTick();
   play();
 }
 
-async function copy() {
-  try {
-    await navigator.clipboard.writeText(command.value);
-  } catch {
-    return;
-  }
-  copied.value = true;
-  clearTimeout(copyTimer);
-  copyTimer = setTimeout(() => (copied.value = false), 1600);
-  window.gtag?.('event', 'copy_skill_install', {
-    library: example.value.repo
-  });
+// Sends a GA event when someone copies the install command from the page
+function trackInstall(event) {
+  const block = event.target.closest?.('button.copy')?.parentElement;
+  const command = block?.querySelector('pre code')?.textContent ?? '';
+  const library = command.match(
+    /skills add beyond-the-cloud-dev\/([\w-]+)/
+  )?.[1];
+
+  if (library) window.gtag?.('event', 'copy_skill_install', { library });
 }
 </script>
 
@@ -154,18 +146,6 @@ async function copy() {
       <div>
         <h2 id="ai-skills" class="title">{{ data.title }}</h2>
         <p class="intro">{{ data.intro }}</p>
-      </div>
-
-      <div class="actions">
-        <div class="command">
-          <code><span aria-hidden="true">$ </span>{{ command }}</code>
-          <button type="button" aria-label="Copy the command" @click="copy">
-            <span aria-live="polite">{{ copied ? 'Copied' : 'Copy' }}</span>
-          </button>
-        </div>
-        <VPLink class="more" :href="data.installLink">
-          How to install <span aria-hidden="true">→</span>
-        </VPLink>
       </div>
 
       <div
@@ -610,71 +590,6 @@ async function copy() {
 
 .panel :deep(span.lang) {
   display: none;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 24px;
-}
-
-.command {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  max-width: 100%;
-  padding: 4px 4px 4px 16px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-
-.ai-skills .command code {
-  min-width: 0;
-  overflow-x: auto;
-  padding: 0;
-  background: transparent;
-  font-family: var(--vp-font-family-mono);
-  font-size: 14px;
-  line-height: 24px;
-  white-space: nowrap;
-  color: var(--vp-c-text-1);
-}
-
-.command code span {
-  color: var(--vp-c-text-2);
-}
-
-.command button {
-  flex: none;
-  min-width: 76px;
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: 6px;
-  background: var(--vp-button-alt-bg);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--vp-button-alt-text);
-}
-
-.command button:hover {
-  background: var(--vp-button-alt-hover-bg);
-}
-
-.ai-skills .more {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-  color: var(--accent);
-}
-
-.ai-skills .more:hover {
-  text-decoration: underline;
 }
 
 @container (min-width: 1000px) {
