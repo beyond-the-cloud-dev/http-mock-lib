@@ -123,8 +123,8 @@ See [Exceptions](/api/exceptions).
 The mock records every request. Read them back to verify the payload your code built:
 
 ```apex
-Assert.areEqual(1, HttpMock.requestsTo('/api/v2/shipments').post(), 'One shipment should be registered');
-Assert.areEqual('{"orderNumber":"ORD-1042"}', HttpMock.requestsTo('/api/v2/shipments').last().getBody(), 'Payload should carry the order number');
+Assert.areEqual(1, HttpMock.requestsTo('callout:Courier_API/api/v2/shipments').post(), 'One shipment should be registered');
+Assert.areEqual('{"orderNumber":"ORD-1042"}', HttpMock.requestsTo('callout:Courier_API/api/v2/shipments').last().getBody(), 'Payload should carry the order number');
 ```
 
-See [Requests](/api/requests).
+`requestsTo()` needs the full endpoint your code called, not only the mocked path. See [Requests](/api/requests#exact-endpoint).
