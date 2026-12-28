@@ -3,6 +3,7 @@
 **Scope**
 
 - New Features: Mocking Any HTTP Method
+- Improvements: API v68.0
 
 `HttpMock`
 
@@ -22,6 +23,12 @@ new HttpMock()
 ```
 
 The method name is case-sensitive and must match the one set on the request. See [HTTP Methods](/api/http-methods#any-method) for details.
+
+## Improvements
+
+### API Version Update
+
+Updated Salesforce API version from 67.0 to 68.0.
 
 ---
 

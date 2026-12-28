@@ -4,16 +4,16 @@
 
 <!--
  sf package version create --package "HTTP Mock Lib" --target-dev-hub beyondthecloud-prod --installation-key-bypass --wait 30 --code-coverage
- sf package version promote --package "HTTP Mock Lib@1.3.0-1"  --target-dev-hub beyondthecloud-prod
+ sf package version promote --package "HTTP Mock Lib@1.4.0-1"  --target-dev-hub beyondthecloud-prod
 -->
 
 Install the HTTP Mock Lib unlocked package with `btcdev` namespace to your Salesforce environment:
 
-`/packaging/installPackage.apexp?p0=04tP6000002EJBJIA4`
+`/packaging/installPackage.apexp?p0=04tP6000003xk57IAA`
 
-[Install on Sandbox](https://test.salesforce.com/packaging/installPackage.apexp?p0=04tP6000002EJBJIA4)
+[Install on Sandbox](https://test.salesforce.com/packaging/installPackage.apexp?p0=04tP6000003xk57IAA)
 
-[Install on Production](https://login.salesforce.com/packaging/installPackage.apexp?p0=04tP6000002EJBJIA4)
+[Install on Production](https://login.salesforce.com/packaging/installPackage.apexp?p0=04tP6000003xk57IAA)
 
 <!-- ## Install via Unmanaged Package
 
