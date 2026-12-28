@@ -1,3 +1,30 @@
+# v1.4.0 - 28-December-2027
+
+**Scope**
+
+- New Features: Mocking Any HTTP Method
+
+`HttpMock`
+
+- Added `whenMethodOn(String method, String endpointToMock)` for passing the HTTP method as an argument
+
+## New Features
+
+### Mocking Any HTTP Method
+
+`whenMethodOn()` takes the HTTP method as an argument, for tests where it is only known at runtime:
+
+```apex
+new HttpMock()
+    .whenMethodOn('POST', '/api/v1/users')
+    .statusCodeCreated()
+    .mock();
+```
+
+The method name is case-sensitive and must match the one set on the request. See [HTTP Methods](/api/http-methods#any-method) for details.
+
+---
+
 # v1.3.0 - 17-August-2026
 
 **Scope**

@@ -14,6 +14,7 @@ public interface HttpStubbing {
     HttpStubbing whenDeleteOn(String endpointToMock);
     HttpStubbing whenTraceOn(String endpointToMock);
     HttpStubbing whenHeadOn(String endpointToMock);
+    HttpStubbing whenMethodOn(String method, String endpointToMock);
 
     // Response Body
     HttpStubbing body(Object body);
