@@ -1,171 +1,243 @@
+---
+outline: deep
+---
+
 # HTTP Methods
 
-Mock different HTTP methods for your endpoints.
+Choose the HTTP method and endpoint to mock.
+
+Each `when...On` method starts a new response. The methods after it describe that response.
+
+**Signature**
+
+```apex
+HttpStubbing whenGetOn(String endpointToMock);
+HttpStubbing whenPostOn(String endpointToMock);
+HttpStubbing whenPutOn(String endpointToMock);
+HttpStubbing whenPatchOn(String endpointToMock);
+HttpStubbing whenDeleteOn(String endpointToMock);
+HttpStubbing whenHeadOn(String endpointToMock);
+HttpStubbing whenTraceOn(String endpointToMock);
+HttpStubbing whenMethodOn(String method, String endpointToMock);
+```
+
+**Standard Apex**
+
+```apex
+@IsTest
+private class UserMock implements HttpCalloutMock {
+    public HttpResponse respond(HttpRequest request) {
+        HttpResponse response = new HttpResponse();
+        response.setHeader('Content-Type', 'application/json');
+
+        if (request.getMethod() == 'GET') {
+            response.setBody('{ "id": "123", "name": "John" }');
+            response.setStatusCode(200);
+        } else if (request.getMethod() == 'POST') {
+            response.setBody('{ "id": "456" }');
+            response.setStatusCode(201);
+        }
+
+        return response;
+    }
+}
+
+Test.setMock(HttpCalloutMock.class, new UserMock());
+```
+
+**HTTP Mock Lib**
 
 ```apex
 new HttpMock()
-  .whenGetOn('/api/v1/users/123')
-  .whenPostOn('/api/v1/comments/')
-  .mock();
+    .whenGetOn('/api/v1/users')
+        .body('{ "id": "123", "name": "John" }')
+    .whenPostOn('/api/v1/users')
+        .body('{ "id": "456" }')
+        .statusCodeCreated()
+    .mock();
 ```
 
-## GET
+## whenGetOn {#get}
 
-Retrieve data.
+Mock a request that reads data.
+
+**Signature**
+
+```apex
+HttpStubbing whenGetOn(String endpointToMock);
+```
+
+**Example**
 
 ```apex
 new HttpMock()
-  .whenGetOn('/api/v1/users/123')
-  .body('{"id": "123", "name": "John"}')
-  .statusCodeOk()
-  .mock();
+    .whenGetOn('/api/v1/users/123')
+    .body('{ "id": "123", "name": "John" }')
+    .mock();
 ```
 
-## POST
+## whenPostOn {#post}
 
-Create resources.
+Mock a request that creates a resource.
+
+**Signature**
+
+```apex
+HttpStubbing whenPostOn(String endpointToMock);
+```
+
+**Example**
 
 ```apex
 new HttpMock()
-  .whenPostOn('/api/v1/users')
-  .body('{"id": "456", "created": true}')
-  .statusCodeCreated()
-  .mock();
+    .whenPostOn('/api/v1/users')
+    .body('{ "id": "456" }')
+    .statusCodeCreated()
+    .mock();
 ```
 
-## PUT
+## whenPutOn {#put}
 
-Update/replace resources.
+Mock a request that replaces a resource.
+
+**Signature**
+
+```apex
+HttpStubbing whenPutOn(String endpointToMock);
+```
+
+**Example**
 
 ```apex
 new HttpMock()
-  .whenPutOn('/api/v1/users/123')
-  .body('{"id": "123", "updated": true}')
-  .statusCodeOk()
-  .mock();
+    .whenPutOn('/api/v1/users/123')
+    .body('{ "id": "123", "updated": true }')
+    .mock();
 ```
 
-## PATCH
+## whenPatchOn {#patch}
 
-Partially update resources.
+Mock a request that updates a part of a resource.
+
+**Signature**
+
+```apex
+HttpStubbing whenPatchOn(String endpointToMock);
+```
+
+**Example**
 
 ```apex
 new HttpMock()
-  .whenPatchOn('/api/v1/users/123')
-  .body('{"updated_field": "new_value"}')
-  .statusCodeOk()
-  .mock();
+    .whenPatchOn('/api/v1/users/123')
+    .body('{ "updated": true }')
+    .mock();
 ```
 
-## DELETE
+## whenDeleteOn {#delete}
 
-Remove resources.
+Mock a request that removes a resource.
+
+**Signature**
+
+```apex
+HttpStubbing whenDeleteOn(String endpointToMock);
+```
+
+**Example**
 
 ```apex
 new HttpMock()
-  .whenDeleteOn('/api/v1/users/123')
-  .statusCodeNoContent()
-  .mock();
+    .whenDeleteOn('/api/v1/users/123')
+    .body('')
+    .statusCodeNoContent()
+    .mock();
 ```
 
-## HEAD
+## whenHeadOn {#head}
 
-Get headers only.
+Mock a request that reads only the headers.
+
+**Signature**
+
+```apex
+HttpStubbing whenHeadOn(String endpointToMock);
+```
+
+**Example**
 
 ```apex
 new HttpMock()
-  .whenHeadOn('/api/v1/users/123')
-  .header('Content-Length', '1234')
-  .statusCodeOk()
-  .mock();
+    .whenHeadOn('/api/v1/users/123')
+    .body('')
+    .header('Content-Length', '1234')
+    .mock();
 ```
 
-## TRACE
+## whenTraceOn {#trace}
 
-Debug/diagnostic method.
+Mock a diagnostic request.
+
+**Signature**
+
+```apex
+HttpStubbing whenTraceOn(String endpointToMock);
+```
+
+**Example**
 
 ```apex
 new HttpMock()
-  .whenTraceOn('/api/v1/debug')
-  .body('TRACE /api/v1/debug HTTP/1.1')
-  .statusCodeOk()
-  .mock();
+    .whenTraceOn('/api/v1/debug')
+    .body('TRACE /api/v1/debug HTTP/1.1')
+    .mock();
 ```
 
-## Any Method
+## whenMethodOn {#any-method}
 
-`whenMethodOn(method, endpoint)` takes the HTTP method as an argument. Use it when the method is only known at runtime, for example in a shared test helper:
+Mock a request when the HTTP method is only known at runtime, for example in a shared test helper.
+
+**Signature**
+
+```apex
+HttpStubbing whenMethodOn(String method, String endpointToMock);
+```
+
+**Example**
 
 ```apex
 private static void mockSuccess(String method, String endpoint) {
-  new HttpMock()
-    .whenMethodOn(method, endpoint)
-    .body('{"success": true}')
-    .statusCodeOk()
-    .mock();
+    new HttpMock()
+        .whenMethodOn(method, endpoint)
+        .body('{ "success": true }')
+        .mock();
 }
 ```
 
 `whenMethodOn('GET', '/api/v1/users')` is the same as `whenGetOn('/api/v1/users')`.
 
-The method name is case-sensitive and must match the one set on the request: a mock for `'get'` does not answer a `GET` request.
+::: warning
+The method name is case-sensitive and must match the one set on the request. A mock for `'get'` does not answer a `GET` request.
+:::
 
 ## Multiple Methods
 
-You can mock multiple HTTP methods in a single test:
+Mock several methods and endpoints in one chain.
 
-```apex
-@IsTest
-static void testCrudOperations() {
-  new HttpMock()
-    .whenPostOn('/api/v1/users')
-      .body('{"id": "123"}')
-      .statusCodeCreated()
-    .whenGetOn('/api/v1/users/123')
-      .body('{"id": "123", "name": "John"}')
-      .statusCodeOk()
-    .whenPutOn('/api/v1/users/123')
-      .body('{"updated": true}')
-      .statusCodeOk()
-    .whenDeleteOn('/api/v1/users/123')
-      .statusCodeNoContent()
-    .mock();
-
-  Test.startTest();
-  // Your callout here
-  Test.stopTest();
-}
-```
-
-## Endpoint Matching
-
-A mock matches when the request endpoint **contains** the mocked path. That is why `/v1/users` matches all of these:
-
-```apex
-request.setEndpoint('https://api.example.com/v1/users');
-request.setEndpoint('callout:Example_API/v1/users');
-request.setEndpoint('https://api.example.com/v1/users?active=true');
-```
-
-Keep the mocked path specific enough to be unambiguous — `/users` also matches `/v2/users`.
-
-### Longest Match Wins
-
-When several mocks match one request, the most specific (longest) one answers:
+**Example**
 
 ```apex
 new HttpMock()
-  .whenGetOn('/v1/users').body('[{"id": "123"}, {"id": "456"}]')
-  .whenGetOn('/v1/users/123').body('{"id": "123", "name": "John"}')
-  .mock();
-
-// GET /v1/users     -> the list
-// GET /v1/users/123 -> the single record
+    .whenPostOn('/api/v1/users')
+        .body('{ "id": "123" }')
+        .statusCodeCreated()
+    .whenGetOn('/api/v1/users/123')
+        .body('{ "id": "123", "name": "John" }')
+    .mock();
 ```
 
-### Nothing Matches
+To mock the same method and endpoint more than once, see [Response Order](/api/response-order).
 
-- The request's verb has no mocks at all: `HttpMock.HttpMethodNotMockedException`
-- The verb is mocked, but no endpoint matches: `HttpMock.HttpEndpointNotMockedException`
+## Endpoint Matching
 
-Both name the offending method or endpoint in their message.
+A mock matches when the request endpoint **contains** the mocked path, so `/v1/users` matches `callout:Example_API/v1/users?active=true`. When several mocks match, the longest path answers. See [Endpoint Matching](/api/endpoint-matching).

@@ -1,122 +1,202 @@
+---
+outline: deep
+---
+
 # Content Types
 
-Set the Content-Type header for your mocked responses.
+Set the `Content-Type` header of the mocked response.
+
+::: info
+The default content type is `application/json`.
+:::
+
+**Standard Apex**
+
+```apex
+HttpResponse response = new HttpResponse();
+response.setHeader('Content-Type', 'text/csv');
+response.setBody('id,name\n1,John');
+```
+
+**HTTP Mock Lib**
 
 ```apex
 new HttpMock()
-  .whenGetOn('/api/users')
-  .body('{"users": []}')
-  .contentTypeJson()
-  .mock();
+    .whenGetOn('/api/export/users.csv')
+    .body('id,name\n1,John')
+    .contentTypeCsv()
+    .mock();
 ```
 
-## JSON
+## Available Methods {#reference}
 
-`application/json` - Default content type.
+| Method | Content type |
+| --- | --- |
+| [`contentTypeJson()`](#json) | `application/json` |
+| [`contentTypePlainText()`](#plain-text) | `text/plain` |
+| [`contentTypeHtml()`](#html) | `text/html` |
+| [`contentTypeCsv()`](#csv) | `text/csv` |
+| [`contentTypeXml()`](#xml) | `application/xml` |
+| [`contentTypePdf()`](#pdf) | `application/pdf` |
+| [`contentTypeFormUrlencoded()`](#form-url-encoded) | `application/x-www-form-urlencoded` |
+| [`contentType(String)`](#custom) | Any other |
+
+## contentTypeJson {#json}
+
+Set the content type to `application/json`.
+
+**Signature**
+
+```apex
+HttpStubbing contentTypeJson();
+```
+
+**Example**
 
 ```apex
 new HttpMock()
-  .whenGetOn('/api/users')
-  .body('{"users": []}')
-  .contentTypeJson()
-  .mock();
+    .whenGetOn('/api/users')
+    .body('{ "users": [] }')
+    .contentTypeJson()
+    .mock();
 ```
 
-## Plain Text
+## contentTypePlainText {#plain-text}
 
-`text/plain`
+Set the content type to `text/plain`.
+
+**Signature**
+
+```apex
+HttpStubbing contentTypePlainText();
+```
+
+**Example**
 
 ```apex
 new HttpMock()
-  .whenGetOn('/api/status')
-  .body('Service is running')
-  .contentTypePlainText()
-  .mock();
+    .whenGetOn('/api/status')
+    .body('Service is running')
+    .contentTypePlainText()
+    .mock();
 ```
 
-## HTML
+## contentTypeHtml {#html}
 
-`text/html`
+Set the content type to `text/html`.
+
+**Signature**
+
+```apex
+HttpStubbing contentTypeHtml();
+```
+
+**Example**
 
 ```apex
 new HttpMock()
-  .whenGetOn('/api/page')
-  .body('<html><body><h1>Hello</h1></body></html>')
-  .contentTypeHtml()
-  .mock();
+    .whenGetOn('/api/page')
+    .body('<html><body><h1>Hello</h1></body></html>')
+    .contentTypeHtml()
+    .mock();
 ```
 
-## CSV
+## contentTypeCsv {#csv}
 
-`text/csv`
+Set the content type to `text/csv`.
+
+**Signature**
+
+```apex
+HttpStubbing contentTypeCsv();
+```
+
+**Example**
 
 ```apex
 new HttpMock()
-  .whenGetOn('/api/export/users.csv')
-  .body('id,name,email\n1,John,john@example.com')
-  .contentTypeCsv()
-  .mock();
+    .whenGetOn('/api/export/users.csv')
+    .body('id,name,email\n1,John,john@example.com')
+    .contentTypeCsv()
+    .mock();
 ```
 
-## XML
+## contentTypeXml {#xml}
 
-`application/xml`
+Set the content type to `application/xml`.
+
+**Signature**
+
+```apex
+HttpStubbing contentTypeXml();
+```
+
+**Example**
 
 ```apex
 new HttpMock()
-  .whenGetOn('/api/users')
-  .body('<?xml version="1.0"?><users><user id="1">John</user></users>')
-  .contentTypeXml()
-  .mock();
+    .whenGetOn('/api/users')
+    .body('<?xml version="1.0"?><users><user id="1">John</user></users>')
+    .contentTypeXml()
+    .mock();
 ```
 
-## PDF
+## contentTypePdf {#pdf}
 
-`application/pdf`
+Set the content type to `application/pdf`.
+
+**Signature**
 
 ```apex
-Blob pdfData = generatePdfContent();
-
-new HttpMock()
-  .whenGetOn('/api/report.pdf')
-  .body(pdfData)
-  .contentTypePdf()
-  .mock();
+HttpStubbing contentTypePdf();
 ```
 
-## Form URL Encoded
-
-`application/x-www-form-urlencoded`
+**Example**
 
 ```apex
 new HttpMock()
-  .whenPostOn('/api/login')
-  .body('username=john&password=secret')
-  .contentTypeFormUrlencoded()
-  .mock();
+    .whenGetOn('/api/report.pdf')
+    .body(pdfBlob)
+    .contentTypePdf()
+    .mock();
 ```
 
-## Custom
+## contentTypeFormUrlencoded {#form-url-encoded}
 
-For content types not covered by built-in methods.
+Set the content type to `application/x-www-form-urlencoded`.
+
+**Signature**
+
+```apex
+HttpStubbing contentTypeFormUrlencoded();
+```
+
+**Example**
 
 ```apex
 new HttpMock()
-  .whenGetOn('/api/config')
-  .body('key: value')
-  .contentType('application/x-yaml')
-  .mock();
+    .whenPostOn('/api/token')
+    .body('access_token=abc123&expires_in=3600')
+    .contentTypeFormUrlencoded()
+    .mock();
 ```
 
-## Reference
+## contentType {#custom}
 
-| Content Type | Method |
-|-------------|--------|
-| `application/json` | `contentTypeJson()` |
-| `text/plain` | `contentTypePlainText()` |
-| `text/html` | `contentTypeHtml()` |
-| `text/csv` | `contentTypeCsv()` |
-| `application/xml` | `contentTypeXml()` |
-| `application/pdf` | `contentTypePdf()` |
-| `application/x-www-form-urlencoded` | `contentTypeFormUrlencoded()` |
-| Custom | `contentType(String)` |
+Set any other content type.
+
+**Signature**
+
+```apex
+HttpStubbing contentType(String contentType);
+```
+
+**Example**
+
+```apex
+new HttpMock()
+    .whenGetOn('/api/config')
+    .body('key: value')
+    .contentType('application/x-yaml')
+    .mock();
+```

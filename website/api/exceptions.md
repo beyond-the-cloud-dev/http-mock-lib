@@ -1,79 +1,119 @@
+---
+outline: deep
+---
+
 # Exceptions
 
 Make a callout fail instead of returning a response.
 
-A mocked endpoint normally answers. `.throwsException()` makes it die on the wire — the way a real callout does when the connection drops, the read times out, or the remote site is unreachable. Use it to cover the error paths your client code has for those cases.
+A real callout can fail before any response arrives: the connection drops, the read times out, or the remote site is unreachable. Use `throwsException()` to test how your code handles that.
+
+::: tip
+For an error **response**, such as 404 or 503, use [Status Codes](/api/status-codes).
+:::
+
+## throwsException
+
+**Signature**
+
+```apex
+HttpStubbing throwsException();
+HttpStubbing throwsException(Exception error);
+```
+
+**Standard Apex**
+
+```apex
+@IsTest
+private class TimeoutMock implements HttpCalloutMock {
+    public HttpResponse respond(HttpRequest request) {
+        throw new CalloutException('Read timed out');
+    }
+}
+
+Test.setMock(HttpCalloutMock.class, new TimeoutMock());
+```
+
+**HTTP Mock Lib**
 
 ```apex
 new HttpMock()
-  .whenPostOn('/api/users')
-  .throwsException(new CalloutException('Read timed out'))
-  .mock();
+    .whenPostOn('/api/users')
+    .throwsException(new CalloutException('Read timed out'))
+    .mock();
 ```
 
 The callout throws that exact exception:
 
 ```apex
 try {
-  new UserApi().createUser();
-  Assert.fail('Callout should have failed');
+    new UserApi().createUser('Jane');
+    Assert.fail('Callout should have failed');
 } catch (CalloutException e) {
-  Assert.areEqual('Read timed out', e.getMessage(), 'Message should be Read timed out');
+    Assert.areEqual('Read timed out', e.getMessage(), 'Message should be Read timed out');
 }
 ```
 
-## The Default
+### Default Exception {#the-default}
 
-No argument means a plain `CalloutException` — for tests that only care that the callout failed, not how the failure was worded.
+Without an argument, the callout throws a plain `CalloutException`. Use it when only the failure matters, not its message.
+
+**Signature**
 
 ```apex
-new HttpMock()
-  .whenGetOn('/api/users')
-  .throwsException()
-  .mock();
+HttpStubbing throwsException();
 ```
 
-## Any Exception Type
-
-You supply the exception, so any type works — `CalloutException`, a custom one, or a standard Apex exception.
+**Example**
 
 ```apex
 new HttpMock()
-  .whenGetOn('/api/users')
-  .throwsException(new MyIntegrationException('Circuit breaker open'))
-  .mock();
+    .whenGetOn('/api/users')
+    .throwsException()
+    .mock();
+```
+
+### Any Exception Type
+
+**Signature**
+
+```apex
+HttpStubbing throwsException(Exception error);
+```
+
+**Example**
+
+```apex
+new HttpMock()
+    .whenGetOn('/api/users')
+    .throwsException(new MyIntegrationException('Circuit breaker open'))
+    .mock();
 ```
 
 ## Failing After a Successful Response
 
-Queued responses are consumed in order, and an exception takes its place in that queue. This is how you test a retry that gives up on the second attempt — or one that succeeds on the third.
+An exception takes its place in the [response order](/api/response-order), so you can test retries step by step.
+
+**Example**
 
 ```apex
 new HttpMock()
-  .whenGetOn('/api/users').statusCodeOk()
-  .whenGetOn('/api/users').throwsException(new CalloutException('Connection reset'))
-  .whenGetOn('/api/users').statusCodeOk()
-  .mock();
+    .whenGetOn('/api/users').statusCodeOk()
+    .whenGetOn('/api/users').throwsException(new CalloutException('Connection reset'))
+    .whenGetOn('/api/users').statusCodeOk()
+    .mock();
+
+// 1st GET -> 200
+// 2nd GET -> CalloutException
+// 3rd GET -> 200
 ```
 
 ## Request Counting
 
-A callout that throws still counts as a request. It was sent — that it failed does not make it unsent.
+A callout that throws still counts as a [request](/api/requests), because it was sent.
+
+**Example**
 
 ```apex
-new HttpMock()
-  .whenPostOn('/api/users')
-  .throwsException(new CalloutException('Read timed out'))
-  .mock();
-
-// ... the callout runs and throws ...
-
 Assert.areEqual(1, HttpMock.requestsTo('/api/users').post(), 'Request count should be 1');
 ```
-
-## Reference
-
-| Method | Purpose |
-|--------|---------|
-| `throwsException()` | Throw a default `CalloutException` instead of returning a response |
-| `throwsException(Exception error)` | Throw `error` instead of returning a response |

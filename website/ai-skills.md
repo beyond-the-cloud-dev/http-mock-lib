@@ -4,6 +4,24 @@ aside: false
 pageClass: ai-skills-page
 ---
 
+<script setup>
+import { onBeforeUnmount, onMounted } from 'vue';
+
+onMounted(() => document.addEventListener('click', trackInstall));
+onBeforeUnmount(() => document.removeEventListener('click', trackInstall));
+
+// Sends a GA event when someone copies the install command from the page
+function trackInstall(event) {
+  const block = event.target.closest?.('button.copy')?.parentElement;
+  const command = block?.querySelector('pre code')?.textContent ?? '';
+  const library = command.match(
+    /skills add beyond-the-cloud-dev\/([\w-]+)/
+  )?.[1];
+
+  if (library) window.gtag?.('event', 'copy_skill_install', { library });
+}
+</script>
+
 # AI Skills
 
 Skills are short guides for AI coding agents, such as Claude Code, Cursor, Codex and GitHub Copilot. This skill tells your agent how to mock callouts and check what your code sent.
@@ -13,12 +31,6 @@ They are free and open source (MIT), like the library.
 | Skill | What it helps with | Source |
 | --- | --- | --- |
 | `http-mock-lib-testing` | Mocking responses, errors and retries, and checking requests | [GitHub](https://github.com/beyond-the-cloud-dev/http-mock-lib/tree/main/skills/http-mock-lib-testing) |
-
-<llm-exclude>
-
-<AiSkillExample />
-
-</llm-exclude>
 
 ## Install
 

@@ -1,6 +1,5 @@
 import { h } from "vue";
 import DefaultTheme from "vitepress/theme";
-import AiSkillExample from "./components/AiSkillExample.vue";
 import AiSkillsEyebrow from "./components/AiSkillsEyebrow.vue";
 import BTCFooter from "./components/BTCFooter.vue";
 import VersionBanner from "./components/VersionBanner.vue";
@@ -18,7 +17,6 @@ export default {
     });
   },
   enhanceApp({ app }) {
-    app.component("AiSkillExample", AiSkillExample);
     app.component("BTCFooter", BTCFooter);
     app.component("VersionSwitcher", VersionSwitcher);
     app.component("VersionedNavLink", VersionedNavLink);

@@ -1,191 +1,162 @@
-# API Reference
+---
+outline: deep
+---
 
-Complete API reference for HTTP Mock Lib.
+# Overview
 
-## Interface Overview
+All methods of HTTP Mock Lib in one place.
 
-```apex
-public interface HttpStubbing {
-    // HTTP Methods
-    HttpStubbing whenGetOn(String endpointToMock);
-    HttpStubbing whenPostOn(String endpointToMock);
-    HttpStubbing whenPutOn(String endpointToMock);
-    HttpStubbing whenPatchOn(String endpointToMock);
-    HttpStubbing whenDeleteOn(String endpointToMock);
-    HttpStubbing whenTraceOn(String endpointToMock);
-    HttpStubbing whenHeadOn(String endpointToMock);
-    HttpStubbing whenMethodOn(String method, String endpointToMock);
+## How It Works
 
-    // Response Body
-    HttpStubbing body(Object body);
-    HttpStubbing body(String body);
-    HttpStubbing body(Blob body);
+1. **Choose the method and endpoint** with a `when...On` method
+2. **Describe the response** - body, status code, headers, or an exception
+3. **Activate the mock** with `mock()`
+4. **Verify the requests** with `HttpMock.requestsTo()`
 
-    // Static Resource
-    HttpStubbing staticResource(String staticResourceName);
-
-    // Content-Type
-    HttpStubbing contentTypePlainText();
-    HttpStubbing contentTypeHtml();
-    HttpStubbing contentTypeCsv();
-    HttpStubbing contentTypeJson();
-    HttpStubbing contentTypeXml();
-    HttpStubbing contentTypePdf();
-    HttpStubbing contentTypeFormUrlencoded();
-    HttpStubbing contentType(String contentType);
-
-    // Status Code
-    HttpStubbing statusCodeOk();
-    HttpStubbing statusCodeCreated();
-    HttpStubbing statusCodeAccepted();
-    HttpStubbing statusCodeNoContent();
-    HttpStubbing statusCodeBadRequest();
-    HttpStubbing statusCodeUnauthorized();
-    HttpStubbing statusCodeForbidden();
-    HttpStubbing statusCodeNotFound();
-    HttpStubbing statusCodeMethodNotAllowed();
-    HttpStubbing statusCodeInternalServerError();
-    HttpStubbing statusCodeNotImplemented();
-    HttpStubbing statusCodeBadGateway();
-    HttpStubbing statusCodeServiceUnavailable();
-    HttpStubbing statusCodeGatewayTimeout();
-    HttpStubbing statusCode(Integer statusCode);
-
-    // Status Text
-    HttpStubbing status(String status);
-
-    // Headers
-    HttpStubbing header(String key, String value);
-
-    // Exception
-    HttpStubbing throwsException();
-    HttpStubbing throwsException(Exception error);
-
-    // Activation
-    void mock();
-}
-```
-
-Requests made against the mock are recorded, and readable through a separate entry point:
-
-```apex
-public interface Requests {
-    Integer all();
-
-    Integer get();
-    Integer post();
-    Integer put();
-    Integer patch();
-    Integer deletex();
-    Integer trace();
-    Integer head();
-
-    List<HttpRequest> captured();
-    List<HttpRequest> capturedGets();
-    List<HttpRequest> capturedPosts();
-    List<HttpRequest> capturedPuts();
-    List<HttpRequest> capturedPatches();
-    List<HttpRequest> capturedDeletes();
-    List<HttpRequest> capturedTraces();
-    List<HttpRequest> capturedHeads();
-
-    HttpRequest last();
-    HttpRequest lastGet();
-    HttpRequest lastPost();
-    HttpRequest lastPut();
-    HttpRequest lastPatch();
-    HttpRequest lastDelete();
-    HttpRequest lastTrace();
-    HttpRequest lastHead();
-}
-```
-
-## Method Categories
-
-### [HTTP Methods](/api/http-methods)
-Define which HTTP method and endpoint to mock.
-
-### [Response Body](/api/response-body)
-Set the response body in various formats (String, Object, Blob).
-
-### [Content Types](/api/content-types)
-Specify the Content-Type header for your response.
-
-### [Status Codes](/api/status-codes)
-Set HTTP status codes using semantic methods.
-
-### [Headers](/api/headers)
-Add custom headers to your mocked responses.
-
-### [Exceptions](/api/exceptions)
-Make a callout fail on the wire instead of returning a response.
-
-### [Requests](/api/requests)
-Count the callouts made, and assert on what your code actually sent.
-
-## Quick Reference
-
-### Basic Pattern
-
-Every mock follows this pattern:
+**Example**
 
 ```apex
 new HttpMock()
-  .when[Method]On('/endpoint')  // 1. Define endpoint
-  .body('response')              // 2. Set response
-  .statusCode[Code]()            // 3. Set status
-  .header('key', 'value')        // 4. Optional headers
-  .mock();                       // 5. Activate
-```
-
-### Example
-
-```apex
-new HttpMock()
-  .whenPostOn('/api/v1/users')
-  .body('{"id": "123", "name": "John"}')
-  .contentTypeJson()
-  .statusCodeCreated()
-  .header('X-Request-ID', 'abc-123')
-  .mock();
-```
-
-## Chaining
-
-All configuration methods return the `HttpStubbing` interface, allowing you to chain multiple calls (`mock()` ends the chain):
-
-```apex
-new HttpMock()
-  .whenGetOn('/api/v1/data')
-  .body('{"data": []}')
-  .contentTypeJson()
-  .statusCodeOk()
-  .header('Cache-Control', 'no-cache')
-  .header('X-API-Version', 'v1')
-  .mock();
-```
-
-## Multiple Endpoints
-
-You can mock multiple endpoints in a single test by chaining endpoint definitions:
-
-```apex
-new HttpMock()
-  .whenGetOn('/api/auth')
-    .body('{"token": "xyz"}')
-    .statusCodeOk()
-  .whenPostOn('/api/data')
-    .body('{"success": true}')
+    .whenPostOn('/api/v1/users')      // 1. Method and endpoint
+    .body('{ "id": "123" }')          // 2. Response
     .statusCodeCreated()
-  .whenDeleteOn('/api/data/1')
-    .statusCodeNoContent()
-  .mock();
+    .header('X-Request-ID', 'abc-123')
+    .mock();                          // 3. Activate
+
+Test.startTest();
+new UserApi().createUser('Jane');
+Test.stopTest();
+
+Assert.areEqual(1, HttpMock.requestsTo('/api/v1/users').post(), 'One POST should be sent'); // 4. Verify
 ```
 
-## Default Values
+::: warning
+Nothing is mocked until `mock()` is called. Without it the callout fails, because Apex tests can't make real callouts.
+:::
 
-If not specified, HTTP Mock Lib uses these defaults:
+## Mocking Methods
 
-- **Status Code:** `200` (OK)
-- **Content-Type:** `application/json`
-- **Body:** `{}` (empty JSON object)
+Every method except `mock()` returns `HttpStubbing`, so calls can be chained.
+
+### HTTP Methods
+
+See [HTTP Methods](/api/http-methods).
+
+```apex
+HttpStubbing whenGetOn(String endpointToMock);
+HttpStubbing whenPostOn(String endpointToMock);
+HttpStubbing whenPutOn(String endpointToMock);
+HttpStubbing whenPatchOn(String endpointToMock);
+HttpStubbing whenDeleteOn(String endpointToMock);
+HttpStubbing whenTraceOn(String endpointToMock);
+HttpStubbing whenHeadOn(String endpointToMock);
+HttpStubbing whenMethodOn(String method, String endpointToMock);
+```
+
+### Response Body
+
+See [Response Body](/api/response-body).
+
+```apex
+HttpStubbing body(Object body);
+HttpStubbing body(String body);
+HttpStubbing body(Blob body);
+HttpStubbing staticResource(String staticResourceName);
+```
+
+### Content Types
+
+See [Content Types](/api/content-types).
+
+```apex
+HttpStubbing contentTypePlainText();
+HttpStubbing contentTypeHtml();
+HttpStubbing contentTypeCsv();
+HttpStubbing contentTypeJson();
+HttpStubbing contentTypeXml();
+HttpStubbing contentTypePdf();
+HttpStubbing contentTypeFormUrlencoded();
+HttpStubbing contentType(String contentType);
+```
+
+### Status Codes
+
+See [Status Codes](/api/status-codes).
+
+```apex
+HttpStubbing statusCodeOk();
+HttpStubbing statusCodeCreated();
+HttpStubbing statusCodeAccepted();
+HttpStubbing statusCodeNoContent();
+HttpStubbing statusCodeBadRequest();
+HttpStubbing statusCodeUnauthorized();
+HttpStubbing statusCodeForbidden();
+HttpStubbing statusCodeNotFound();
+HttpStubbing statusCodeMethodNotAllowed();
+HttpStubbing statusCodeInternalServerError();
+HttpStubbing statusCodeNotImplemented();
+HttpStubbing statusCodeBadGateway();
+HttpStubbing statusCodeServiceUnavailable();
+HttpStubbing statusCodeGatewayTimeout();
+HttpStubbing statusCode(Integer statusCode);
+HttpStubbing status(String status);
+```
+
+### Headers
+
+See [Headers](/api/headers).
+
+```apex
+HttpStubbing header(String key, String value);
+```
+
+### Exceptions
+
+See [Exceptions](/api/exceptions).
+
+```apex
+HttpStubbing throwsException();
+HttpStubbing throwsException(Exception error);
+```
+
+### Activation
+
+```apex
+void mock();
+```
+
+## Request Methods
+
+`HttpMock.requestsTo(String endpoint)` returns the requests sent to an endpoint. See [Requests](/api/requests).
+
+```apex
+// Count
+Integer all();
+Integer get();
+Integer post();
+Integer put();
+Integer patch();
+Integer deletex(); // delete is a reserved keyword
+Integer trace();
+Integer head();
+
+// All requests
+List<HttpRequest> captured();
+List<HttpRequest> capturedGets();
+List<HttpRequest> capturedPosts();
+List<HttpRequest> capturedPuts();
+List<HttpRequest> capturedPatches();
+List<HttpRequest> capturedDeletes();
+List<HttpRequest> capturedTraces();
+List<HttpRequest> capturedHeads();
+
+// Last request
+HttpRequest last();
+HttpRequest lastGet();
+HttpRequest lastPost();
+HttpRequest lastPut();
+HttpRequest lastPatch();
+HttpRequest lastDelete();
+HttpRequest lastTrace();
+HttpRequest lastHead();
+```

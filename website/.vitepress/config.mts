@@ -56,15 +56,18 @@ const v120 = [
 
 const current = [
   {
-    text: 'Introduction',
+    text: 'Docs',
     items: [
-      { text: 'Getting Started', link: '/getting-started' },
+      { text: 'Introduction', link: '/getting-started' },
       { text: 'Installation', link: '/installation' },
-      { text: 'AI Skills', link: '/ai-skills' }
+      { text: 'AI Skills', link: '/ai-skills' },
+      { text: 'Examples', link: '/examples' },
+      { text: 'Changelog', link: '/release' }
     ]
   },
   {
-    text: 'API Reference',
+    text: 'Mocking',
+    collapsed: false,
     items: [
       { text: 'Overview', link: '/api/' },
       { text: 'HTTP Methods', link: '/api/http-methods' },
@@ -72,11 +75,22 @@ const current = [
       { text: 'Content Types', link: '/api/content-types' },
       { text: 'Status Codes', link: '/api/status-codes' },
       { text: 'Headers', link: '/api/headers' },
-      { text: 'Exceptions', link: '/api/exceptions' },
-      { text: 'Requests', link: '/api/requests' }
+      { text: 'Exceptions', link: '/api/exceptions' }
     ]
   },
-  { text: 'Release Notes', items: [{ text: 'Changelog', link: '/release' }] }
+  {
+    text: 'Verifying',
+    collapsed: false,
+    items: [{ text: 'Requests', link: '/api/requests' }]
+  },
+  {
+    text: 'Architecture',
+    collapsed: true,
+    items: [
+      { text: 'Endpoint Matching', link: '/api/endpoint-matching' },
+      { text: 'Response Order', link: '/api/response-order' }
+    ]
+  }
 ]
 
 /** Routes each version serves, so the switcher can hold your place across versions. */
@@ -175,7 +189,7 @@ export default defineConfig({
 
     nav: [
       { component: 'VersionedNavLink', props: { text: 'Home', link: '/', versions } },
-      { component: 'VersionedNavLink', props: { text: 'Documentation', link: '/api/', versions } },
+      { component: 'VersionedNavLink', props: { text: 'Documentation', link: '/getting-started', versions } },
       { component: 'VersionSwitcher', props: { latest, versions, pages } }
     ],
 

@@ -1,107 +1,152 @@
+---
+outline: deep
+---
+
 # Response Body
 
-Configure the response body for your mocked HTTP calls.
+Set the body of the mocked response.
+
+## body
+
+**Signature**
+
+```apex
+HttpStubbing body(String body);
+HttpStubbing body(Object body);
+HttpStubbing body(Blob body);
+```
+
+::: info
+Without `body()`, the response body is `{}`.
+:::
+
+### String
+
+Return the text as it is: JSON, XML, CSV or plain text.
+
+**Signature**
+
+```apex
+HttpStubbing body(String body);
+```
+
+**Standard Apex**
+
+```apex
+HttpResponse response = new HttpResponse();
+response.setBody('{ "access_token": "abc123", "expires_in": 3600 }');
+```
+
+**HTTP Mock Lib**
 
 ```apex
 new HttpMock()
-  .whenGetOn('/api/users')
-  .body('{"id": "123", "name": "John Doe"}')
-  .mock();
+    .whenGetOn('/api/v1/token')
+    .body('{ "access_token": "abc123", "expires_in": 3600 }')
+    .mock();
 ```
 
-## String
+### Object
 
-Raw string data (JSON, XML, plain text, etc.).
+Any other Apex value is serialized to JSON.
+
+**Signature**
+
+```apex
+HttpStubbing body(Object body);
+```
+
+**Standard Apex**
+
+```apex
+Map<String, Object> user = new Map<String, Object>{ 'id' => '123', 'name' => 'John Doe' };
+
+HttpResponse response = new HttpResponse();
+response.setBody(JSON.serialize(user));
+```
+
+**HTTP Mock Lib**
+
+```apex
+Map<String, Object> user = new Map<String, Object>{ 'id' => '123', 'name' => 'John Doe' };
+
+new HttpMock()
+    .whenGetOn('/api/users/123')
+    .body(user)
+    .mock();
+```
+
+### Blob
+
+Return binary data, such as a file.
+
+**Signature**
+
+```apex
+HttpStubbing body(Blob body);
+```
+
+**Standard Apex**
+
+```apex
+HttpResponse response = new HttpResponse();
+response.setBodyAsBlob(Blob.valueOf('PDF content here'));
+```
+
+**HTTP Mock Lib**
 
 ```apex
 new HttpMock()
-  .whenGetOn('/api/v1/token')
-  .body('{"access_token": "abc123", "expires_in": 3600}')
-  .statusCodeOk()
-  .mock();
+    .whenGetOn('/api/documents/123')
+    .body(Blob.valueOf('PDF content here'))
+    .contentTypePdf()
+    .mock();
 ```
 
-## Object
+### Empty Response
 
-Apex objects are automatically serialized to JSON.
+Pass an empty string. A status code alone, such as `statusCodeNoContent()`, keeps the default body `{}`.
 
-```apex
-Map<String, Object> response = new Map<String, Object>{
-  'id' => '123',
-  'name' => 'John Doe',
-  'email' => 'john@example.com'
-};
-
-new HttpMock()
-  .whenGetOn('/api/users/123')
-  .body(response)
-  .statusCodeOk()
-  .mock();
-```
-
-## Blob
-
-Binary data for files.
-
-```apex
-Blob pdfData = Blob.valueOf('PDF content here');
-
-new HttpMock()
-  .whenGetOn('/api/documents/123')
-  .body(pdfData)
-  .contentTypePdf()
-  .statusCodeOk()
-  .mock();
-```
-
-## Static Resource
-
-Load response body from a Static Resource.
+**Example**
 
 ```apex
 new HttpMock()
-  .whenGetOn('/api/users')
-  .staticResource('UsersResponseMock')
-  .statusCodeOk()
-  .mock();
+    .whenDeleteOn('/api/users/123')
+    .body('')
+    .statusCodeNoContent()
+    .mock();
 ```
 
-## XML Response
+## staticResource {#static-resource}
+
+Load the body from a Static Resource. Use it for large responses that are hard to read in a test.
+
+**Signature**
 
 ```apex
-String xmlResponse = '<?xml version="1.0"?>' +
-  '<user>' +
-    '<id>123</id>' +
-    '<name>John Doe</name>' +
-  '</user>';
-
-new HttpMock()
-  .whenGetOn('/api/users/123')
-  .body(xmlResponse)
-  .contentTypeXml()
-  .statusCodeOk()
-  .mock();
+HttpStubbing staticResource(String staticResourceName);
 ```
 
-## Empty Response
-
-For responses with no body (like DELETE operations):
+**Standard Apex**
 
 ```apex
-new HttpMock()
-  .whenDeleteOn('/api/users/123')
-  .statusCodeNoContent()
-  .mock();
+StaticResourceCalloutMock mock = new StaticResourceCalloutMock();
+mock.setStaticResource('UsersResponseMock');
+mock.setStatusCode(200);
+mock.setHeader('Content-Type', 'application/json');
+
+Test.setMock(HttpCalloutMock.class, mock);
 ```
 
-## Default Behavior
-
-If you don't call `.body()`, the response body defaults to `{}`:
+**HTTP Mock Lib**
 
 ```apex
 new HttpMock()
-  .whenGetOn('/api/ping')
-  .statusCodeOk()
-  .mock();
-// Response body: "{}"
+    .whenGetOn('/api/users')
+    .staticResource('UsersResponseMock')
+    .mock();
 ```
+
+::: warning
+If the Static Resource does not exist, `HttpMock.StaticResourceNotFoundException` is thrown.
+:::
