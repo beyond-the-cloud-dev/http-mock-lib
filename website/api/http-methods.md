@@ -92,6 +92,24 @@ new HttpMock()
   .mock();
 ```
 
+## Any Method
+
+`whenMethodOn(method, endpoint)` takes the HTTP method as an argument. Use it when the method is only known at runtime, for example in a shared test helper:
+
+```apex
+private static void mockSuccess(String method, String endpoint) {
+  new HttpMock()
+    .whenMethodOn(method, endpoint)
+    .body('{"success": true}')
+    .statusCodeOk()
+    .mock();
+}
+```
+
+`whenMethodOn('GET', '/api/v1/users')` is the same as `whenGetOn('/api/v1/users')`.
+
+The method name is case-sensitive and must match the one set on the request: a mock for `'get'` does not answer a `GET` request.
+
 ## Multiple Methods
 
 You can mock multiple HTTP methods in a single test:

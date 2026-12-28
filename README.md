@@ -79,6 +79,7 @@ public interface HttpMockLib {
     HttpMock whenDeleteOn(String endpointToMock);
     HttpMock whenTraceOn(String endpointToMock);
     HttpMock whenHeadOn(String endpointToMock);
+    HttpMock whenMethodOn(String method, String endpointToMock);
     // Body
     HttpMock body(Object body);
     HttpMock body(String body);

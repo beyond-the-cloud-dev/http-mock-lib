@@ -2,7 +2,7 @@
  * Copyright (c) 2025 Beyond The Cloud Sp. z o.o. (BeyondTheCloud.Dev)
  * Licensed under the MIT License (https://github.com/beyond-the-cloud-dev/http-mock-lib/blob/main/LICENSE)
  *
- * v1.3.0
+ * v1.4.0
  * 
  * PMD False Positives:
  * - CognitiveComplexity: It is a test class and the code is complex but it is necessary to keep it this way.
@@ -79,6 +79,24 @@ private class HttpMockTest {
 
 		Assert.areEqual(200, response.getStatusCode(), 'Status code should be 200');
 		Assert.areEqual('{}', response.getBody(), 'Body should be empty');
+	}
+
+	@IsTest
+	static void whenMethodOn() {
+		new HttpMock()
+			.whenMethodOn('GET', '/api/v1').body('{"method":"GET"}')
+			.whenMethodOn('POST', '/api/v1').body('{"method":"POST"}').statusCodeCreated()
+			.mock();
+
+		Test.startTest();
+		HttpResponse getResponse = new TestApi().makeCallout('GET', '/api/v1');
+		HttpResponse postResponse = new TestApi().makeCallout('POST', '/api/v1');
+		Test.stopTest();
+
+		Assert.areEqual(200, getResponse.getStatusCode(), 'GET status code should be 200');
+		Assert.areEqual('{"method":"GET"}', getResponse.getBody(), 'GET should return the body mocked for GET');
+		Assert.areEqual(201, postResponse.getStatusCode(), 'POST status code should be 201');
+		Assert.areEqual('{"method":"POST"}', postResponse.getBody(), 'POST should return the body mocked for POST');
 	}
 
 	@IsTest

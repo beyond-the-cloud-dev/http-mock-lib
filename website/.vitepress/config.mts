@@ -5,9 +5,33 @@ const siteUrl = 'https://httpmock.beyondthecloud.dev'
 const siteTitle = 'HTTP Mock Lib'
 const siteDescription = 'Open-source Apex library for mocking HTTP callouts in Salesforce unit tests. Fluent API to define responses per endpoint and HTTP method, with body, content type, status code, headers and exceptions. Free, MIT licensed, part of Apex Fluently by Beyond The Cloud.'
 
-const latest = '1.3.0'
+const latest = '1.4.0'
 
 // Frozen: an old version's pages never change again.
+const v130 = [
+  {
+    text: 'Introduction',
+    items: [
+      { text: 'Getting Started', link: '/1.3.0/getting-started' },
+      { text: 'Installation', link: '/1.3.0/installation' }
+    ]
+  },
+  {
+    text: 'API Reference',
+    items: [
+      { text: 'Overview', link: '/1.3.0/api/' },
+      { text: 'HTTP Methods', link: '/1.3.0/api/http-methods' },
+      { text: 'Response Body', link: '/1.3.0/api/response-body' },
+      { text: 'Content Types', link: '/1.3.0/api/content-types' },
+      { text: 'Status Codes', link: '/1.3.0/api/status-codes' },
+      { text: 'Headers', link: '/1.3.0/api/headers' },
+      { text: 'Exceptions', link: '/1.3.0/api/exceptions' },
+      { text: 'Requests', link: '/1.3.0/api/requests' }
+    ]
+  },
+  { text: 'Release Notes', items: [{ text: 'Changelog', link: '/1.3.0/release' }] }
+]
+
 const v120 = [
   {
     text: 'Introduction',
@@ -57,8 +81,12 @@ const current = [
 
 /** Routes each version serves, so the switcher can hold your place across versions. */
 const routes = (sidebar, home) => [home, ...sidebar.flatMap((g) => g.items.map((i) => i.link))]
-const pages = { [latest]: routes(current, '/'), '1.2.0': routes(v120, '/1.2.0/') }
-const versions = ['1.2.0']
+const pages = {
+  [latest]: routes(current, '/'),
+  '1.3.0': routes(v130, '/1.3.0/'),
+  '1.2.0': routes(v120, '/1.2.0/')
+}
+const versions = ['1.3.0', '1.2.0']
 
 export default defineConfig({
   cleanUrls: true,
@@ -151,7 +179,7 @@ export default defineConfig({
       { component: 'VersionSwitcher', props: { latest, versions, pages } }
     ],
 
-    sidebar: { '/1.2.0/': v120, '/': current },
+    sidebar: { '/1.3.0/': v130, '/1.2.0/': v120, '/': current },
 
     socialLinks: [
       { icon: 'github', link: 'https://github.com/beyond-the-cloud-dev/http-mock-lib' },
